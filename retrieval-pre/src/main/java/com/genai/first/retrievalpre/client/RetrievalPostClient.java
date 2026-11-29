@@ -1,7 +1,9 @@
 package com.genai.first.retrievalpre.client;
 
-import lombok.RequiredArgsConstructor;
+import com.genai.first.retrievalpre.filter.MetadataFilter;
+import com.genai.first.retrievalpre.filter.MetadataFilterSerializer;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.client.ServiceInstance;
 import org.springframework.cloud.client.loadbalancer.LoadBalancerClient;
 import org.springframework.http.MediaType;
@@ -15,15 +17,24 @@ import org.springframework.web.util.UriComponentsBuilder;
  */
 @Slf4j
 @Component
-@RequiredArgsConstructor
 public class RetrievalPostClient {
 
     private static final String SERVICE_ID = "retrieval-post";
 
     private final LoadBalancerClient loadBalancerClient;
-    private final RestClient restClient = RestClient.create();
+    private final RestClient restClient;
 
-    public String ask(String query, String filter) {
+    @Autowired
+    public RetrievalPostClient(LoadBalancerClient loadBalancerClient) {
+        this(loadBalancerClient, RestClient.create());
+    }
+
+    RetrievalPostClient(LoadBalancerClient loadBalancerClient, RestClient restClient) {
+        this.loadBalancerClient = loadBalancerClient;
+        this.restClient = restClient;
+    }
+
+    public String ask(String query, MetadataFilter filter) {
         ServiceInstance instance = loadBalancerClient.choose(SERVICE_ID);
         if (instance == null) {
             throw new IllegalStateException("No instance of " + SERVICE_ID + " is registered in Eureka");
@@ -32,12 +43,13 @@ public class RetrievalPostClient {
 
         var uri = UriComponentsBuilder.fromUri(instance.getUri())
                 .path("/api/internal-qa/ask");
-        if (filter != null && !filter.isBlank()) {
-            uri.queryParam("filter", filter);
+        String serializedFilter = MetadataFilterSerializer.toFilterExpression(filter);
+        if (serializedFilter != null && !serializedFilter.isBlank()) {
+            uri.queryParam("filter", serializedFilter);
         }
 
         return restClient.post()
-                .uri(uri.build().toUri())
+                .uri(uri.build().encode().toUri())
                 .contentType(MediaType.TEXT_PLAIN)
                 .body(query)
                 .retrieve()
