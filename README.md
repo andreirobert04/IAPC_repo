@@ -19,7 +19,7 @@ ingestion:      ingest-static ─► ./resources/*.pdf ─► Ollama embeddings 
 | `api-gateway` | 8080 | – | Spring Cloud Gateway, the only public entry point. Routes `/<service-name>/**` to the service registered in Eureka |
 | `ingest-static` | 8083 | Story 1 | Reads the PDFs from `./resources`, chunks, embeds with Ollama, stores in Qdrant. The only service that creates the Qdrant collection |
 | `ingest-dynamic` | 8084 | Story 2 | **Skeleton** – registers in Eureka; internet ingestion, versioning, watcher/webhook and security go here |
-| `retrieval-pre` | 8085 | Story 3 | Entry point for questions. Prepares the query (currently only trims + logs the original) and calls `retrieval-post` through Eureka. Filtering, normalization, acronym and multi-query expansion go here |
+| `retrieval-pre` | 8085 | Story 3 | Entry point for questions. Safe metadata filtering (Task 1) and query normalization (Task 2), then calls `retrieval-post` through Eureka. Acronym and multi-query expansion go here |
 | `retrieval-post` | 8086 | Story 4 | Vector search in Qdrant + grounded answer from Ollama with citations. Reranker, neighbor stitching and evaluation go here |
 
 ## Run locally (IntelliJ)
@@ -46,10 +46,15 @@ docker compose up --build -d
 ## Try it (through the gateway)
 
 ```bash
-# ask a question
+# ask a question (no filter -> standard flow; polite prefixes & trailing '?' are stripped)
 curl -X POST http://localhost:8080/retrieval-pre/api/ask \
   -H "Content-Type: text/plain" \
-  -d "What are the steps in the incident management policy?"
+  -d "Please tell me what the steps in the incident management policy are?"
+
+# ask with multi-variable metadata filter (AND/OR)
+curl -X POST "http://localhost:8080/retrieval-pre/api/ask?source=policy_incidentmanagement.pdf&page=gte:1" \
+  -H "Content-Type: text/plain" \
+  -d "What are the escalation steps?"
 
 # list the ingested documents
 curl http://localhost:8080/ingest-static/api/ingestion/sources
@@ -204,8 +209,68 @@ curl -X POST "http://localhost:8080/ingest-static/api/ingestion/reindex?docId=<d
 
 **Tests:** `RagIngestionManifestTest` (manifest logging on NEW/UNCHANGED/UPDATED/REINDEXED/DELETED, automatic re-index on model version mismatch, explicit re-index by doc_id/source/all, manifest snapshot vs event history, doc-specific manifest lookup).
 
+## Pre-retrieval (Story 3)
+
+### Task 1 – Safe metadata filtering
+
+URL query parameters arriving at `retrieval-pre` (`POST /api/ask`) are parsed by `MetadataFilterParser` into a validated `MetadataFilter` AST (`FilterCondition` / `FilterGroup`), and only canonical expressions emitted by `MetadataFilterSerializer` from that validated AST are forwarded to `retrieval-post`. **Raw user strings never reach the vector database.**
+
+- **Whitelisted fields (`MetadataFieldRegistry`):**
+  - String fields (`==`, `!=`, `IN`, `NIN`): `checksum`, `doc_id`, `doc_type`, `embedding_model`, `source`
+  - Integer fields (`==`, `!=`, `>`, `>=`, `<`, `<=`, `IN`, `NIN`): `chunk_index`, `page`, `page_number`, `version`
+- **Multi-variable boolean combinators:** `AND`, `OR` (with parentheses support in `filter=...` or `&logic=AND|OR` for individual query parameters).
+- **Null filter fallback:** when no filter parameters are provided (or `filter` is blank), `MetadataFilter` is `null` and the request falls through to the standard unfiltered RAG flow.
+- **Invalid filters:** non-whitelisted fields, disallowed operators, type mismatches, or malformed syntax return **HTTP 400** with a JSON error listing `validFields` and `validOperators`.
+
+**Examples (through the gateway):**
+```bash
+# standard flow (null filter)
+curl -X POST http://localhost:8080/retrieval-pre/api/ask \
+  -H "Content-Type: text/plain" \
+  -d "What is the incident policy?"
+
+# multi-variable AND via URL parameters
+curl -X POST "http://localhost:8080/retrieval-pre/api/ask?source=policy_incidentmanagement.pdf&page=gte:1&logic=AND" \
+  -H "Content-Type: text/plain" \
+  -d "What are the escalation steps?"
+
+# multi-variable OR via URL parameters
+curl -X POST "http://localhost:8080/retrieval-pre/api/ask?source=access_control_matrix.pdf&source=compliance_responsibilities.pdf&logic=OR" \
+  -H "Content-Type: text/plain" \
+  -d "Who is responsible for compliance?"
+
+# nested AND/OR expression via filter parameter
+curl -X POST "http://localhost:8080/retrieval-pre/api/ask" \
+  --data-urlencode "filter=(doc_type == 'secure_development' OR doc_type == 'policy_incidentmanagement') AND version == 1" \
+  -H "Content-Type: text/plain" \
+  -d "Summarize the security rules"
+
+# invalid field -> 400 Bad Request listing validFields
+curl -i -X POST "http://localhost:8080/retrieval-pre/api/ask?unknown_field=abc" \
+  -H "Content-Type: text/plain" \
+  -d "What is the incident policy?"
+```
+
+**Postman collection:** [`postman/IAPC_Story3_Metadata_Filtering.postman_collection.json`](postman/IAPC_Story3_Metadata_Filtering.postman_collection.json) demonstrates standard fallback, single/multi-variable `AND`/`OR` filters, `IN` expressions, and `400` validation responses.
+
+### Task 2 – Query normalization
+
+`QueryPreprocessor` applies an ordered, precompiled, idempotent, ReDoS-safe rule pipeline while logging the raw original query before transformation:
+
+1. `collapse-whitespace` – collapses whitespace runs (`\s++`) and trims outer spaces.
+2. `strip-greeting-prefix` – strips leading greetings (`hi`, `hello`, `hey`, `good morning/afternoon/evening`, `dear assistant`, `excuse me`).
+3. `strip-polite-prefix` – strips polite openers (`please`, `kindly`, `could/can/would/will you [please]`, `i would like to know`, `tell me`, etc.) using linear region-advancing `Matcher.lookingAt()`.
+4. `strip-polite-suffix` – strips trailing polite closings (`, please`, `, thank you`, `, thanks`).
+5. `strip-trailing-question-marks` – strips trailing `?` characters and surrounding spaces.
+
+All regex `Pattern` instances are `static final` (precompiled) with possessive quantifiers / atomic groups and linear tail/region bounds so adversarial inputs execute in $O(n)$ time without catastrophic backtracking.
+
+**Tests:** `mvn -pl retrieval-pre test`
+- `MetadataFilterParserTest`, `MetadataFilterSerializerTest`, `AskControllerTest`, `RetrievalPostClientTest`
+- `QueryPreprocessorTest` (rule ordering & precompilation, 18-case parameterized normalization table, idempotency, adversarial ReDoS time-limit test, original-query log preservation).
+
 ## Known limitations / next tasks
 
 - `ingest-dynamic` is only a skeleton (Story 2).
-- `retrieval-pre` only trims the query (Story 3 tasks).
+- `retrieval-pre` acronym expansion and multi-query expansion (Story 3, Tasks 3–4) are not added yet.
 - Nginx in front of the gateway and JWT authentication (from the project description) are not added yet.
