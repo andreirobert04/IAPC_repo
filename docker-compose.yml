@@ -75,8 +75,6 @@ services:
       dockerfile: ingest-dynamic/Dockerfile
     environment:
       <<: *common-env
-    volumes:
-      - ./resources:/resources:ro
     extra_hosts: *ollama-host
     depends_on:
       ingest-static:

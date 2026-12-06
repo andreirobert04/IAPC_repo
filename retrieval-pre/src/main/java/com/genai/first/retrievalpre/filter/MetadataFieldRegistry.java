@@ -8,7 +8,7 @@ import java.util.Set;
 
 /**
  * Whitelist of metadata fields indexed in Qdrant and the operators/value types allowed on each.
- * Matches the metadata schema populated by ingest-static (RagConstants).
+ * Matches the metadata schema populated by ingest-static (RagConstants) and ingest-dynamic (DynamicConstants).
  */
 public final class MetadataFieldRegistry {
 
@@ -48,6 +48,10 @@ public final class MetadataFieldRegistry {
         fields.put("page_number", FieldType.INTEGER);
         fields.put("source", FieldType.STRING);
         fields.put("version", FieldType.INTEGER);
+        // Story 2 - chunks from ingest-dynamic (internet sources)
+        fields.put("source_type", FieldType.STRING);
+        fields.put("source_url", FieldType.STRING);
+        fields.put("title", FieldType.STRING);
         ALLOWED_FIELDS = Map.copyOf(fields);
     }
 
