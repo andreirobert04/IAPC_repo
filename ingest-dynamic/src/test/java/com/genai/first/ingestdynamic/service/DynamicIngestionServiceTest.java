@@ -92,7 +92,8 @@ class DynamicIngestionServiceTest {
                 .containsEntry(DynamicConstants.SOURCE_URL, PAGE_URL)
                 .containsEntry(DynamicConstants.SOURCE_TYPE, "web-page")
                 .containsEntry(DynamicConstants.FETCHED_AT, DAY_1.toString())
-                .containsEntry(DynamicConstants.INGEST_ORIGIN, DynamicConstants.DYNAMIC_ORIGIN);
+                .containsEntry(DynamicConstants.INGEST_ORIGIN, DynamicConstants.DYNAMIC_ORIGIN)
+                .containsEntry(DynamicConstants.DOC_TYPE, "web-page"); // no doc-type configured -> source type
 
         var pdfChunks = store.chunks(DocumentIds.docId(PDF_URL));
         assertThat(pdfChunks).extracting(d -> d.getMetadata().get(DynamicConstants.PAGE)).containsExactly(1, 2);
@@ -131,6 +132,17 @@ class DynamicIngestionServiceTest {
 
         assertThat(report.getUnchangedCount()).isEqualTo(1);
         assertThat(store.all()).hasSize(chunksBefore);
+    }
+
+    @Test
+    void configuredDocTypeIsStoredOnEveryChunk() {
+        var source = web(PAGE_URL);
+        source.setDocType("history");
+
+        service().ingest(List.of(source));
+
+        assertThat(store.chunks(DocumentIds.docId(PAGE_URL)))
+                .allSatisfy(d -> assertThat(d.getMetadata()).containsEntry(DynamicConstants.DOC_TYPE, "history"));
     }
 
     // ---------- Task 2: versioning ----------
