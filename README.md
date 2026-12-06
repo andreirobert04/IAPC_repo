@@ -35,7 +35,7 @@ ingestion:      ingest-static ─► ./resources/*.pdf ─► Ollama embeddings 
 ## Run locally (IntelliJ)
 
 1. Start Qdrant: `docker compose up -d qdrant` (or the old `docker compose -f qdrant.yml up -d` – not both, they use the same ports)
-2. Start Ollama and pull the models: `ollama pull qwen2.5:14b` (~9 GB, needs ~16 GB RAM) and `ollama pull nomic-embed-text`
+2. Start Ollama and pull the models: `ollama pull qwen2.5:14b` (~9 GB, needs ~16 GB RAM), `ollama pull qwen3:0.6b` (reranking), and `ollama pull nomic-embed-text`
 3. Run, in this order: `EurekaServerApplication` → `IngestStaticApplication` → `RetrievalPostApplication` → `RetrievalPreApplication` → `ApiGatewayApplication` (`IngestDynamicApplication` is optional)
 4. Check http://localhost:8761 – all services should be **UP**
 
@@ -89,7 +89,10 @@ Each service reads its settings from `application.yaml`; every value can be over
 | `APP_CHUNK_SIZE` / `APP_CHUNK_OVERLAP` | `400` / `50` (tokens) | ingest-static |
 | `APP_MIN_CHUNK_LENGTH` | `20` (characters) | ingest-static |
 | `APP_PDF_MODE` | `text` (`text` \| `page` \| `paragraph`) | ingest-static |
-| `APP_RETRIEVAL_TOP_K` / `APP_SIMILARITY_THRESHOLD` | `6` / `0.0` | retrieval-post |
+| `APP_RETRIEVAL_TOP_N` / `APP_RETRIEVAL_TOP_K` | `20` / `6` | retrieval-post (vector candidates / final reranked results) |
+| `APP_RERANKER_MODEL` | `qwen3:0.6b` | retrieval-post (Ollama model used to rerank candidates) |
+| `APP_STITCH_TOKEN_BUDGET` | `2500` | retrieval-post (cl100k context tokens, including source citations) |
+| `APP_SIMILARITY_THRESHOLD` | `0.0` | retrieval-post |
 
 No secrets are needed for now; `.env` is git-ignored.
 
@@ -297,8 +300,25 @@ All regex `Pattern` instances are `static final` (precompiled) with possessive q
 - `MetadataFilterParserTest`, `MetadataFilterSerializerTest`, `AskControllerTest`, `RetrievalPostClientTest`
 - `QueryPreprocessorTest` (rule ordering & precompilation, 18-case parameterized normalization table, idempotency, adversarial ReDoS time-limit test, original-query log preservation).
 
+## Post-retrieval and grounding (Story 4)
+
+### Task 1 – Reranking
+
+`retrieval-post` requests `APP_RETRIEVAL_TOP_N` candidates (20 by default), sends them in one batch to the configured Ollama model, then retains the configured `APP_RETRIEVAL_TOP_K` (6 by default). The default model is `qwen3:0.6b`, prompted to return candidate IDs in relevance order. Pull it with `ollama pull qwen3:0.6b`. `APP_RERANKER_MODEL` selects the Ollama model tag.
+
+The model is asked for a JSON ordering of candidate IDs; incomplete or malformed rankings are rejected. Any model/response error is logged and preserves the original vector-search order. Each request logs `latency_ms` for this additional Ollama inference. Actual added latency depends on hardware and model loading.
+
+The current three-query golden-set test uses a **hard-coded expected ordering**, not output from the configured model. Its MRR change (`0.61` to `1.00`) only verifies the metric calculation and ranking path; it does not demonstrate that the model improves retrieval quality. Live model quality and latency have not yet been evaluated. To complete evaluation, compare vector-search rankings and actual model rankings on a fixed labeled query set.
+
+### Task 2 – Neighbor stitching
+
+After reranking, chunks with consecutive `chunk_index` values are joined in document order only when `doc_id`, `version`, and `source` match. Exact suffix/prefix overlap is removed. Missing metadata, gaps, and document/version boundaries prevent stitching. The resulting context is capped at `APP_STITCH_TOKEN_BUDGET` cl100k tokens, including source/page citations; the final chunk is truncated if needed.
+
+**Tests:** `mvn -pl retrieval-post test` covers the synthetic golden-set MRR calculation, reranker fallback and model-tag selection, first/last/single-chunk stitching, overlap removal, document boundaries, and context token budget. The reranker tests mock model responses; they do not require Ollama or validate live ranking quality.
+
 ## Known limitations / next tasks
 
 - Scope: only Tasks 1–2 of each story are required for this project (Story 2 watcher/webhook and security, Story 3 Tasks 3–4 etc. are out of scope).
+- Story 4 live golden-set ranking-quality and latency measurements remain to be done.
 - `retrieval-pre` acronym expansion and multi-query expansion (Story 3, Tasks 3–4) are not added yet.
 - Nginx in front of the gateway and JWT authentication (from the project description) are not added yet.
