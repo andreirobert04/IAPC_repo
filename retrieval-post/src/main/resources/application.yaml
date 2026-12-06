@@ -23,7 +23,12 @@ spring:
       base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
       chat:
         options:
-          model: ${CHAT_MODEL:qwen2.5:1.5b}
+          model: ${CHAT_MODEL:qwen2.5:14b}
+          # Ollama's default context window is small (a few thousand tokens): the retrieved chunks would be cut
+          # and the model would lose the question. 8192 fits top-k chunks of ~400 tokens + prompt + answer.
+          num-ctx: ${CHAT_NUM_CTX:8192}
+          # low temperature: answers stay close to the retrieved context
+          temperature: ${CHAT_TEMPERATURE:0.2}
       embedding:
         options:
           model: ${EMBEDDING_MODEL:nomic-embed-text:latest}
@@ -43,7 +48,7 @@ management:
 
 app:
   rag:
-    top-k: ${APP_RETRIEVAL_TOP_K:20}
+    top-k: ${APP_RETRIEVAL_TOP_K:6}
     similarity-threshold: ${APP_SIMILARITY_THRESHOLD:0.0}
 
 logging:
