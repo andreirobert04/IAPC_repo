@@ -34,7 +34,7 @@ public class DynamicIngestionProperties {
         private int timeoutSeconds = 20;
         /** responses larger than this are rejected */
         private long maxBytes = 10 * 1024 * 1024;
-        private String userAgent = "IAPC-ingest-dynamic/1.0";
+        private String userAgent = "IAPC-ingest-dynamic/1.0 (university RAG project; https://github.com/andreirobert04/IAPC_repo)";
         /** max files taken from one repository folder */
         private int maxRepoFiles = 5;
     }
@@ -49,5 +49,7 @@ public class DynamicIngestionProperties {
         private String repo;
         private String path = "";
         private String ref = "main";
+        /** optional topic stored as doc_type (e.g. history, technique, editing), usable as a filter in retrieval-pre */
+        private String docType;
     }
 }

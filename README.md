@@ -2,6 +2,15 @@
 
 Spring Boot 3.3 · Java 21 · Spring AI · Spring Cloud (Eureka + Gateway) · Ollama · Qdrant
 
+**Theme: cinematography.** The assistant answers questions about film history and movements, directors, camera work,
+editing and film preservation, only from the ingested documents. The domain is set by the data and the prompt, not by
+training the model:
+- documents: PDFs in `./resources` (ingest-static) and web pages / remote PDF / repository docs configured in
+  `ingest-dynamic` (Wikipedia, National Film Preservation Foundation, OpenTimelineIO), each tagged with a `doc_type`
+  (`technique`, `editing`, `history`, `preservation`, `ranking`, `film`);
+- system prompt in `retrieval-post`: cinema assistant, answers only from the context, declines other topics;
+- chat model `qwen2.5:14b`.
+
 ## Architecture
 
 ```
@@ -50,12 +59,12 @@ docker compose up --build -d
 # ask a question (no filter -> standard flow; polite prefixes & trailing '?' are stripped)
 curl -X POST http://localhost:8080/retrieval-pre/api/ask \
   -H "Content-Type: text/plain" \
-  -d "Please tell me what the steps in the incident management policy are?"
+  -d "Please tell me what the role of a cinematographer is?"
 
-# ask with multi-variable metadata filter (AND/OR)
-curl -X POST "http://localhost:8080/retrieval-pre/api/ask?source=policy_incidentmanagement.pdf&page=gte:1" \
+# ask about one topic only (doc_type set in ingest-dynamic)
+curl -X POST "http://localhost:8080/retrieval-pre/api/ask?doc_type=history" \
   -H "Content-Type: text/plain" \
-  -d "What are the escalation steps?"
+  -d "What were the main ideas of the French New Wave?"
 
 # list the ingested documents
 curl http://localhost:8080/ingest-static/api/ingestion/sources
@@ -116,7 +125,7 @@ Every PDF in `./resources` is read page by page, split into chunks and stored in
 
 **No duplicates:** the Qdrant point id is a UUID derived from `doc_id + version + chunk_index`, so ingesting the same file again overwrites the same points.
 
-**Sample set:** `resources/` includes `access_control_matrix.pdf` (table) and `security_newsletter_two_columns.pdf` (two columns).
+**Sample set:** the Story 1 examples below use the security-policy PDFs now kept in `samples/security/` (e.g. `access_control_matrix.pdf` – table, `security_newsletter_two_columns.pdf` – two columns). Copy them into `resources/` to reproduce them; the cinema PDFs are the default content.
 
 **Manual check** – random chunks with their metadata:
 ```bash

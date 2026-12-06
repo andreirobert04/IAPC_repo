@@ -101,7 +101,7 @@ public class DynamicIngestionService {
         List<DocumentResult> results = new ArrayList<>();
         for (var document : documents) {
             try {
-                results.add(ingestDocument(document));
+                results.add(ingestDocument(document, source.getDocType()));
             } catch (Exception e) {
                 log.error("Document FAILED and skipped: {} - {}", document.sourceUrl(), e.getMessage());
                 results.add(DocumentResult.failed(document.sourceUrl(), e.getMessage()));
@@ -110,7 +110,7 @@ public class DynamicIngestionService {
         return results;
     }
 
-    DocumentResult ingestDocument(FetchedDocument document) {
+    DocumentResult ingestDocument(FetchedDocument document, String docType) {
         String docId = DocumentIds.docId(document.sourceKey());
         String checksum = sha256(document.fullText());
         Optional<VersionInfo> latest = store.findLatest(docId);
@@ -123,7 +123,7 @@ public class DynamicIngestionService {
 
         int version = latest.map(v -> v.version() + 1).orElse(DynamicConstants.INITIAL_VERSION);
         String now = Instant.now(clock).toString();
-        List<Document> chunks = buildChunks(document, docId, version, checksum, now);
+        List<Document> chunks = buildChunks(document, docId, version, checksum, now, docType);
         if (chunks.isEmpty()) {
             throw new IllegalStateException("No chunks produced from " + document.sourceUrl());
         }
@@ -145,7 +145,9 @@ public class DynamicIngestionService {
         return new DocumentResult(document.sourceUrl(), docId, status, version, chunks.size(), null);
     }
 
-    List<Document> buildChunks(FetchedDocument document, String docId, int version, String checksum, String now) {
+    List<Document> buildChunks(FetchedDocument document, String docId, int version, String checksum, String now,
+                               String docType) {
+        String topic = docType == null || docType.isBlank() ? typeName(document.type()) : docType.strip();
         List<Document> chunks = new ArrayList<>();
         int chunkIndex = 0;
         for (var page : document.pages()) {
@@ -156,6 +158,7 @@ public class DynamicIngestionService {
                 metadata.put(DynamicConstants.SOURCE, document.sourceUrl());
                 metadata.put(DynamicConstants.SOURCE_URL, document.sourceUrl());
                 metadata.put(DynamicConstants.SOURCE_TYPE, typeName(document.type()));
+                metadata.put(DynamicConstants.DOC_TYPE, topic);
                 metadata.put(DynamicConstants.TITLE, document.title() == null ? "" : document.title());
                 metadata.put(DynamicConstants.PAGE, page.number());
                 metadata.put(DynamicConstants.CHUNK_INDEX, chunkIndex);

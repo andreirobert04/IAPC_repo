@@ -52,18 +52,60 @@ app:
       max-bytes: ${APP_FETCH_MAX_BYTES:10485760}
       user-agent: IAPC-ingest-dynamic/1.0
       max-repo-files: ${APP_FETCH_MAX_REPO_FILES:5}
+    # Theme: cinematography. doc-type is stored as doc_type and can be used as a filter (?doc_type=history)
     sources:
-      # a web page (navigation, footer and cookie banner are removed)
+      # web pages (Wikipedia, CC BY-SA): navigation, footer and cookie banners are removed
       - type: web-page
-        url: https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
-      # a remote PDF
+        url: https://en.wikipedia.org/wiki/Cinematography
+        doc-type: technique
+      - type: web-page
+        url: https://en.wikipedia.org/wiki/Film_editing
+        doc-type: editing
+      - type: web-page
+        url: https://en.wikipedia.org/wiki/French_New_Wave
+        doc-type: history
+      - type: web-page
+        url: https://en.wikipedia.org/wiki/Italian_neorealism
+        doc-type: history
+      # rankings of the greatest films (tables are kept row by row: rank | title | director | year)
+      - type: web-page
+        url: https://en.wikipedia.org/wiki/The_Sight_and_Sound_Greatest_Films_of_All_Time_2022
+        doc-type: ranking
+      - type: web-page
+        url: https://en.wikipedia.org/wiki/AFI%27s_100_Years...100_Movies_(10th_Anniversary_Edition)
+        doc-type: ranking
+      # individual films (plot, production, reception) - top films of the rankings above
+      - type: web-page
+        url: https://en.wikipedia.org/wiki/Citizen_Kane
+        doc-type: film
+      - type: web-page
+        url: https://en.wikipedia.org/wiki/Vertigo_(film)
+        doc-type: film
+      - type: web-page
+        url: https://en.wikipedia.org/wiki/The_Godfather
+        doc-type: film
+      - type: web-page
+        url: https://en.wikipedia.org/wiki/2001:_A_Space_Odyssey
+        doc-type: film
+      - type: web-page
+        url: https://en.wikipedia.org/wiki/Tokyo_Story
+        doc-type: film
+      - type: web-page
+        url: https://en.wikipedia.org/wiki/Bicycle_Thieves
+        doc-type: film
+      - type: web-page
+        url: https://en.wikipedia.org/wiki/Casablanca_(film)
+        doc-type: film
+      # a remote PDF: National Film Preservation Foundation, The Film Preservation Guide, ch. 2 (free download)
       - type: remote-pdf
-        url: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
-      # docs of a third-party repository (a single file or a folder of .md files)
+        url: https://www.filmpreservation.org/userfiles/image/PDFs/fpg_2.pdf
+        doc-type: preservation
+      # docs of a third-party repository: OpenTimelineIO (editorial timelines: tracks, clips, transitions)
       - type: github-repo
-        repo: OWASP/CheatSheetSeries
-        path: cheatsheets/Logging_Cheat_Sheet.md
-        ref: master
+        repo: AcademySoftwareFoundation/OpenTimelineIO
+        path: docs/tutorials/otio-timeline-structure.md
+        ref: main
+        doc-type: editing
 
 logging:
   level:

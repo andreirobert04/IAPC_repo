@@ -12,6 +12,8 @@ public final class DynamicConstants {
     public static final String DOC_ID = "doc_id";
     public static final String VERSION = "version";
     public static final String SOURCE = "source";
+    /** topic of the source (e.g. history, technique, editing); same key as in ingest-static */
+    public static final String DOC_TYPE = "doc_type";
     public static final String PAGE = "page";
     public static final String CHUNK_INDEX = "chunk_index";
     public static final String CHECKSUM = "checksum";

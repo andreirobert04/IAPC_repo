@@ -18,9 +18,9 @@ Sources are configured in `application.yaml` (`app.dynamic.sources`) and ingeste
 
 | `type` | Example (default config) | How it is read |
 |---|---|---|
-| `web-page` | OWASP Password Storage Cheat Sheet | HTML downloaded, **boilerplate removed** with jsoup, main content kept as text |
-| `remote-pdf` | NIST Cybersecurity Framework 2.0 (`NIST.CSWP.29.pdf`) | PDF downloaded, read page by page in content-stream order (same approach as `ingest-static`) |
-| `github-repo` | `OWASP/CheatSheetSeries` → `cheatsheets/Logging_Cheat_Sheet.md` | GitHub contents API; `path` can be one file or a folder (up to `max-repo-files` `.md/.txt/.rst/.adoc` files) |
+| `web-page` | Wikipedia: Cinematography, Film editing, French New Wave, Italian neorealism; rankings (Sight and Sound 2022, AFI 100 Years...100 Movies 2007); films (Citizen Kane, Vertigo, The Godfather, 2001: A Space Odyssey, Tokyo Story, Bicycle Thieves, Casablanca) | HTML downloaded, **boilerplate removed** with jsoup, main content kept as text |
+| `remote-pdf` | National Film Preservation Foundation – The Film Preservation Guide, ch. 2 (`fpg_2.pdf`) | PDF downloaded, read page by page in content-stream order (same approach as `ingest-static`) |
+| `github-repo` | `AcademySoftwareFoundation/OpenTimelineIO` → `docs/tutorials/otio-timeline-structure.md` | GitHub contents API; `path` can be one file or a folder (up to `max-repo-files` `.md/.txt/.rst/.adoc` files) |
 
 **Boilerplate removal** (`HtmlBoilerplateCleaner`)
 - removed tags: `script, style, noscript, iframe, svg, nav, header, footer, aside, form, button, dialog …`
@@ -38,6 +38,7 @@ Sources are configured in `application.yaml` (`app.dynamic.sources`) and ingeste
 | `version` | `1`, `2`, … |
 | `source`, `source_url` | the fetched URL |
 | `source_type` | `web-page` \| `remote-pdf` \| `github-repo` |
+| `doc_type` | topic from the source config (`doc-type`: technique, editing, history, preservation); defaults to the source type |
 | `title`, `page`, `chunk_index`, `checksum`, `embedding_model` | |
 | `fetched_at` | fetch date (ISO-8601, UTC) |
 | `valid_from`, `valid_to`, `is_latest` | versioning (Task 2). `is_latest` is the string `"true"` / `"false"`: Spring AI's Qdrant filter converter (1.0.0-M6) only supports string and number values |
