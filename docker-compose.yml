@@ -92,7 +92,10 @@ services:
     environment:
       <<: *common-env
       APP_RETRIEVAL_TOP_K: ${APP_RETRIEVAL_TOP_K:-6}
+      APP_RETRIEVAL_TOP_N: ${APP_RETRIEVAL_TOP_N:-20}
       APP_SIMILARITY_THRESHOLD: ${APP_SIMILARITY_THRESHOLD:-0.0}
+      APP_RERANKER_MODEL: ${APP_RERANKER_MODEL:-qwen3:0.6b}
+      APP_STITCH_TOKEN_BUDGET: ${APP_STITCH_TOKEN_BUDGET:-2500}
     extra_hosts: *ollama-host
     depends_on:
       ingest-static:

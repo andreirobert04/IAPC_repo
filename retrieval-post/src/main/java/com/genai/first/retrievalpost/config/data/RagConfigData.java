@@ -12,5 +12,8 @@ import org.springframework.context.annotation.Configuration;
 @ConfigurationProperties(prefix = "app.rag")
 public class RagConfigData {
     private int topK;
+    private int retrievalTopN;
     private double similarityThreshold;
+    private int stitchTokenBudget;
+    private String rerankerModel;
 }
