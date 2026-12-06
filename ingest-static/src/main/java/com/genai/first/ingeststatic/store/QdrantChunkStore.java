@@ -197,6 +197,7 @@ public class QdrantChunkStore implements ChunkStore {
     public Set<String> findAllDocIds() {
         var request = Points.ScrollPoints.newBuilder()
                 .setCollectionName(collectionName)
+                .setFilter(staticChunksOnly())
                 .setLimit(SCROLL_LIMIT)
                 .setWithPayload(WithPayloadSelectorFactory.include(List.of(RagConstants.DOC_ID)))
                 .build();
@@ -221,6 +222,7 @@ public class QdrantChunkStore implements ChunkStore {
     public List<String> findOrphanedVectorIds(Set<String> activeDocIds) {
         var request = Points.ScrollPoints.newBuilder()
                 .setCollectionName(collectionName)
+                .setFilter(staticChunksOnly())
                 .setLimit(SCROLL_LIMIT)
                 .setWithPayload(WithPayloadSelectorFactory.include(List.of(RagConstants.DOC_ID)))
                 .build();
@@ -275,6 +277,16 @@ public class QdrantChunkStore implements ChunkStore {
         }
         log.info("Deleted {} orphaned vector(s) from Qdrant", orphanedIds.size());
         return orphanedIds.size();
+    }
+
+    /**
+     * Excludes the chunks written by ingest-dynamic (ingest_origin = "dynamic"), so the static
+     * delete process and the orphan clean-up only consider documents that come from ./resources.
+     */
+    private Points.Filter staticChunksOnly() {
+        return Points.Filter.newBuilder()
+                .addMustNot(ConditionFactory.matchKeyword(RagConstants.INGEST_ORIGIN, RagConstants.DYNAMIC_ORIGIN))
+                .build();
     }
 
     private int version(Points.RetrievedPoint point) {

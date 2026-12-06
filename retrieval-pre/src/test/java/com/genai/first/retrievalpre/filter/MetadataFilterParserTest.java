@@ -162,7 +162,8 @@ class MetadataFilterParserTest {
                     InvalidFilterException ife = (InvalidFilterException) ex;
                     assertThat(ife.getValidFields()).containsExactlyInAnyOrder(
                             "checksum", "chunk_index", "doc_id", "doc_type",
-                            "embedding_model", "page", "page_number", "source", "version"
+                            "embedding_model", "page", "page_number", "source", "version",
+                            "source_type", "source_url", "title"
                     );
                 });
     }

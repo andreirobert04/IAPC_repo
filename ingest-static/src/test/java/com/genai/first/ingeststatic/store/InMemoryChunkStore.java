@@ -34,6 +34,22 @@ public class InMemoryChunkStore implements ChunkStore {
         this.simulateOrphanOnDelete = true;
     }
 
+    /**
+     * Stores a chunk as-is (e.g. a chunk written by ingest-dynamic) without going through replace().
+     */
+    public void put(Document chunk) {
+        points.put(chunk.getId(), chunk);
+    }
+
+    public boolean contains(String chunkId) {
+        return points.containsKey(chunkId);
+    }
+
+    /** Same scope as QdrantChunkStore.staticChunksOnly(): chunks from ingest-dynamic are ignored. */
+    private static boolean isStatic(Document d) {
+        return !RagConstants.DYNAMIC_ORIGIN.equals(d.getMetadata().get(RagConstants.INGEST_ORIGIN));
+    }
+
     @Override
     public Optional<StoredDocument> find(String docId) {
         var docs = documentsOf(docId);
@@ -105,6 +121,7 @@ public class InMemoryChunkStore implements ChunkStore {
     @Override
     public Set<String> findAllDocIds() {
         return points.values().stream()
+                .filter(InMemoryChunkStore::isStatic)
                 .map(d -> (String) d.getMetadata().get(RagConstants.DOC_ID))
                 .filter(Objects::nonNull)
                 .filter(s -> !s.isBlank())
@@ -114,6 +131,7 @@ public class InMemoryChunkStore implements ChunkStore {
     @Override
     public List<String> findOrphanedVectorIds(Set<String> activeDocIds) {
         return points.values().stream()
+                .filter(InMemoryChunkStore::isStatic)
                 .filter(d -> {
                     var docId = (String) d.getMetadata().get(RagConstants.DOC_ID);
                     return docId == null || docId.isBlank() || !activeDocIds.contains(docId);

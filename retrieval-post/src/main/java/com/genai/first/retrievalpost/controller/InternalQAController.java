@@ -1,8 +1,10 @@
 package com.genai.first.retrievalpost.controller;
 
-import lombok.RequiredArgsConstructor;
+import com.genai.first.retrievalpost.filter.LatestVersionFilter;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.QuestionAnswerAdvisor;
+import org.springframework.ai.vectorstore.filter.Filter;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -10,11 +12,16 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+import java.util.function.Function;
+
+@Slf4j
 @RestController
 @RequestMapping("/api/internal-qa")
 public class InternalQAController {
 
     private final ChatClient chatClient;
+    private final Function<Filter.Expression, QuestionAnswerAdvisor> advisorFactory;
 
     private static final String SYSTEM_PROMPT = """
             You are an internal-docs assistant.
@@ -25,22 +32,27 @@ public class InternalQAController {
             When citing, copy the header’s values exactly (do not simplify to [source:12] or change labels).
             """;
 
-    public InternalQAController(@Qualifier("openAIAdvancedRAGChatClient") ChatClient chatClient) {
+    public InternalQAController(@Qualifier("openAIAdvancedRAGChatClient") ChatClient chatClient,
+                                Function<Filter.Expression, QuestionAnswerAdvisor> advisorFactory) {
         this.chatClient = chatClient;
+        this.advisorFactory = advisorFactory;
     }
 
     @PostMapping("/ask")
     public String getInformationFromInternalDocs(@RequestBody String message,
                                                  @RequestParam(value = "filter", required = false) String filter) {
-        var prompt = chatClient.prompt()
+        // Only the latest version of each document is searched, unless the filter asks for a version (Story 2, Task 2)
+        var effectiveFilter = LatestVersionFilter.apply(filter);
+
+        var response = chatClient.prompt()
                 .system(SYSTEM_PROMPT)
-                .user(message);
+                .user(message)
+                .advisors(advisorFactory.apply(effectiveFilter))
+                .call()
+                .chatResponse();
 
-        // Optionally pass a runtime metadata filter to the retriever
-        if (filter != null && !filter.isBlank()) {
-            prompt = prompt.advisors(a -> a.param(QuestionAnswerAdvisor.FILTER_EXPRESSION, filter));
-        }
-
-        return prompt.call().content();
+        Object retrieved = response.getMetadata().get(QuestionAnswerAdvisor.RETRIEVED_DOCUMENTS);
+        log.info("Retrieved {} chunk(s) for filter {}", retrieved instanceof List<?> docs ? docs.size() : 0, effectiveFilter);
+        return response.getResult().getOutput().getText();
     }
 }

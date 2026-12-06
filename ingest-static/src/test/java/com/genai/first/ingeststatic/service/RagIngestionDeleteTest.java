@@ -168,4 +168,19 @@ class RagIngestionDeleteTest {
         assertThat(store.count(activeDocId)).isEqualTo(1);
         assertThat(store.count(orphanedDocId)).isZero();
     }
+
+    @Test
+    void staticCleanUpNeverDeletesChunksWrittenByIngestDynamic() {
+        var dynamicChunk = new Document("11111111-1111-1111-1111-111111111111", "Text fetched from a web page",
+                Map.of(RagConstants.DOC_ID, DocumentIds.docId("https://example.org/page"),
+                        RagConstants.VERSION, 1,
+                        RagConstants.INGEST_ORIGIN, RagConstants.DYNAMIC_ORIGIN));
+        store.put(dynamicChunk);
+        config.getPdf().setPath("classpath:pdf/v1/*.pdf");
+
+        service().initializeVectorStore(); // ingests backup_policy.pdf, then deletes removed files + orphans
+
+        assertThat(store.contains(dynamicChunk.getId())).isTrue();
+        assertThat(store.count(DOC_ID)).isGreaterThan(0);
+    }
 }

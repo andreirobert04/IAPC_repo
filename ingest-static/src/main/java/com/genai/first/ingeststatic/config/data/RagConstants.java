@@ -26,4 +26,11 @@ public final class RagConstants {
     public static final String PDF_PAGE_NUMBER = "page_number";
 
     public static final int INITIAL_VERSION = 1;
+
+    /**
+     * Chunks written by ingest-dynamic (Story 2) carry ingest_origin = "dynamic". They share the collection
+     * with the static chunks, so the static delete / orphan clean-up must never touch them.
+     */
+    public static final String INGEST_ORIGIN = "ingest_origin";
+    public static final String DYNAMIC_ORIGIN = "dynamic";
 }

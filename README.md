@@ -11,6 +11,7 @@ client ──► api-gateway :8080 ──(routes by Eureka name)──► retrie
 
 question flow:  api-gateway ─► retrieval-pre ─(Eureka)─► retrieval-post ─► Qdrant + Ollama ─► answer with citations
 ingestion:      ingest-static ─► ./resources/*.pdf ─► Ollama embeddings ─► Qdrant (collection rag_documents)
+                ingest-dynamic ─► web pages / remote PDFs / GitHub docs ─► Ollama embeddings ─► same collection (versioned)
 ```
 
 | Module | Port (local) | Story | What it does |
@@ -18,9 +19,9 @@ ingestion:      ingest-static ─► ./resources/*.pdf ─► Ollama embeddings 
 | `eureka-server` | 8761 | – | Service registry |
 | `api-gateway` | 8080 | – | Spring Cloud Gateway, the only public entry point. Routes `/<service-name>/**` to the service registered in Eureka |
 | `ingest-static` | 8083 | Story 1 | Reads the PDFs from `./resources`, chunks, embeds with Ollama, stores in Qdrant. The only service that creates the Qdrant collection |
-| `ingest-dynamic` | 8084 | Story 2 | **Skeleton** – registers in Eureka; internet ingestion, versioning, watcher/webhook and security go here |
+| `ingest-dynamic` | 8084 | Story 2 | Internet ingestion (web page, remote PDF, repo docs, boilerplate removed) with versioning (`is_latest`, `valid_from`). See [ingest-dynamic/README.md](ingest-dynamic/README.md) |
 | `retrieval-pre` | 8085 | Story 3 | Entry point for questions. Safe metadata filtering (Task 1) and query normalization (Task 2), then calls `retrieval-post` through Eureka. Acronym and multi-query expansion go here |
-| `retrieval-post` | 8086 | Story 4 | Vector search in Qdrant + grounded answer from Ollama with citations. Reranker, neighbor stitching and evaluation go here |
+| `retrieval-post` | 8086 | Story 4 | Vector search in Qdrant (latest document versions by default) + grounded answer from Ollama with citations. Reranker, neighbor stitching and evaluation go here |
 
 ## Run locally (IntelliJ)
 
@@ -41,7 +42,7 @@ docker compose up --build -d
 - Startup order: `qdrant` + `eureka-server` (healthy) → `ingest-static` (creates the collection, first start embeds all PDFs) → `ingest-dynamic`, `retrieval-pre`, `retrieval-post`; `api-gateway` starts after Eureka.
 - Only the gateway (8080) is public. Eureka (8761) and Qdrant (6333/6334) are bound to localhost. The services are reachable only through the gateway.
 - Ollama runs on the host (for GPU speed); containers reach it at `host.docker.internal:11434`.
-- PDFs: put them in `./resources` – the folder is mounted read-only into both ingestion services.
+- PDFs: put them in `./resources` – the folder is mounted read-only into `ingest-static`. `ingest-dynamic` needs outgoing internet access.
 
 ## Try it (through the gateway)
 
@@ -209,6 +210,23 @@ curl -X POST "http://localhost:8080/ingest-static/api/ingestion/reindex?docId=<d
 
 **Tests:** `RagIngestionManifestTest` (manifest logging on NEW/UNCHANGED/UPDATED/REINDEXED/DELETED, automatic re-index on model version mismatch, explicit re-index by doc_id/source/all, manifest snapshot vs event history, doc-specific manifest lookup).
 
+## Dynamic ingestion (Story 2)
+
+Details, endpoints and configuration: [ingest-dynamic/README.md](ingest-dynamic/README.md).
+
+### Task 1 – Internet ingestion
+- One web page, one remote PDF and one third-party repository's docs are configured in `ingest-dynamic` and ingested on startup.
+- Web pages: navigation, header, footer, sidebars, cookie / consent banners and scripts are removed before chunking.
+- Every chunk stores `source_url`, `source_type` and `fetched_at`.
+- A source that fails (DNS, HTTP error, timeout, too large, unreadable) is logged and skipped; the batch continues.
+
+### Task 2 – Versioning
+- A changed document is stored as a new version; the old chunks are **kept** with `is_latest=false` and `valid_from` / `valid_to`.
+- `retrieval-post` searches only `is_latest != 'false'` by default; a filter with `version` (e.g. `?version=1` on `retrieval-pre`) returns the older content.
+- Dynamic chunks carry `ingest_origin=dynamic`, so the `ingest-static` delete and orphan clean-up (Story 1, Task 3) never removes them.
+
+**Tests:** `mvn -pl ingest-dynamic test`, plus `LatestVersionFilterTest` in `retrieval-post`.
+
 ## Pre-retrieval (Story 3)
 
 ### Task 1 – Safe metadata filtering
@@ -271,6 +289,6 @@ All regex `Pattern` instances are `static final` (precompiled) with possessive q
 
 ## Known limitations / next tasks
 
-- `ingest-dynamic` is only a skeleton (Story 2).
+- Scope: only Tasks 1–2 of each story are required for this project (Story 2 watcher/webhook and security, Story 3 Tasks 3–4 etc. are out of scope).
 - `retrieval-pre` acronym expansion and multi-query expansion (Story 3, Tasks 3–4) are not added yet.
 - Nginx in front of the gateway and JWT authentication (from the project description) are not added yet.

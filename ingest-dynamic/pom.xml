@@ -12,7 +12,7 @@
 
 	<artifactId>ingest-dynamic</artifactId>
 	<name>ingest-dynamic</name>
-	<description>Story 2 - dynamic ingestion (internet sources, versioning, watcher/webhook, security). Skeleton registered in Eureka.</description>
+	<description>Story 2 - dynamic ingestion: web pages, remote PDFs and third-party repository docs, with versioning</description>
 
 	<dependencies>
 		<dependency>
@@ -32,6 +32,30 @@
 			<artifactId>lombok</artifactId>
 			<version>${lombok.version}</version>
 			<optional>true</optional>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-configuration-processor</artifactId>
+			<optional>true</optional>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-ollama-spring-boot-starter</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-qdrant-store-spring-boot-starter</artifactId>
+		</dependency>
+		<dependency>
+			<!-- PDFBox (same version as ingest-static) for remote PDFs -->
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-pdf-document-reader</artifactId>
+		</dependency>
+		<dependency>
+			<!-- HTML parsing and boilerplate removal -->
+			<groupId>org.jsoup</groupId>
+			<artifactId>jsoup</artifactId>
+			<version>${jsoup.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

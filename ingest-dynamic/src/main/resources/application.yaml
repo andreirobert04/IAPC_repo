@@ -1,4 +1,6 @@
-# Story 2 - dynamic ingestion (skeleton).
+# Story 2 - dynamic ingestion (internet sources + versioning).
+# Every value can be overridden with an environment variable (used by docker-compose);
+# the defaults after ":" are for running locally from IntelliJ.
 server:
   port: ${SERVER_PORT:8084}
 
@@ -8,6 +10,20 @@ spring:
   threads:
     virtual:
       enabled: true
+  ai:
+    vectorstore:
+      qdrant:
+        host: ${QDRANT_HOST:localhost}
+        port: ${QDRANT_GRPC_PORT:6334}
+        use-tls: false
+        # same collection as ingest-static; only ingest-static creates it
+        collection-name: ${QDRANT_COLLECTION:rag_documents}
+        initialize-schema: false
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      embedding:
+        options:
+          model: ${EMBEDDING_MODEL:nomic-embed-text:latest}
 
 eureka:
   client:
@@ -21,6 +37,33 @@ management:
     web:
       exposure:
         include: health,info
+
+app:
+  dynamic:
+    # ingest all sources below when the service starts (can be repeated with POST /api/ingest-dynamic/run)
+    run-on-startup: ${APP_DYNAMIC_RUN_ON_STARTUP:true}
+    chunk:
+      # same chunking as ingest-static (tokens)
+      size: ${APP_CHUNK_SIZE:400}
+      overlap: ${APP_CHUNK_OVERLAP:50}
+      min-chunk-length: ${APP_MIN_CHUNK_LENGTH:20}
+    fetch:
+      timeout-seconds: ${APP_FETCH_TIMEOUT_SECONDS:20}
+      max-bytes: ${APP_FETCH_MAX_BYTES:10485760}
+      user-agent: IAPC-ingest-dynamic/1.0
+      max-repo-files: ${APP_FETCH_MAX_REPO_FILES:5}
+    sources:
+      # a web page (navigation, footer and cookie banner are removed)
+      - type: web-page
+        url: https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+      # a remote PDF
+      - type: remote-pdf
+        url: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+      # docs of a third-party repository (a single file or a folder of .md files)
+      - type: github-repo
+        repo: OWASP/CheatSheetSeries
+        path: cheatsheets/Logging_Cheat_Sheet.md
+        ref: master
 
 logging:
   level:

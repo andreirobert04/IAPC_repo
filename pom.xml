@@ -31,6 +31,7 @@
 		<spring-ai.version>1.0.0-M6</spring-ai.version>
 		<spring-cloud.version>2023.0.3</spring-cloud.version>
 		<lombok.version>1.18.34</lombok.version>
+		<jsoup.version>1.17.2</jsoup.version>
 	</properties>
 
 	<dependencyManagement>
