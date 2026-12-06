@@ -26,7 +26,7 @@ ingestion:      ingest-static ─► ./resources/*.pdf ─► Ollama embeddings 
 ## Run locally (IntelliJ)
 
 1. Start Qdrant: `docker compose up -d qdrant` (or the old `docker compose -f qdrant.yml up -d` – not both, they use the same ports)
-2. Start Ollama and pull the models: `ollama pull qwen2.5:1.5b` and `ollama pull nomic-embed-text`
+2. Start Ollama and pull the models: `ollama pull qwen2.5:14b` (~9 GB, needs ~16 GB RAM) and `ollama pull nomic-embed-text`
 3. Run, in this order: `EurekaServerApplication` → `IngestStaticApplication` → `RetrievalPostApplication` → `RetrievalPreApplication` → `ApiGatewayApplication` (`IngestDynamicApplication` is optional)
 4. Check http://localhost:8761 – all services should be **UP**
 
@@ -73,13 +73,14 @@ Each service reads its settings from `application.yaml`; every value can be over
 | `EUREKA_URL` | `http://localhost:8761/eureka/` | all |
 | `QDRANT_HOST` / `QDRANT_GRPC_PORT` / `QDRANT_COLLECTION` | `localhost` / `6334` / `rag_documents` | ingest-static, retrieval-post |
 | `OLLAMA_BASE_URL` | `http://localhost:11434` | ingest-static, retrieval-post |
-| `CHAT_MODEL` / `EMBEDDING_MODEL` | `qwen2.5:1.5b` / `nomic-embed-text:latest` | retrieval-post / ingest-static, retrieval-post |
+| `CHAT_MODEL` / `EMBEDDING_MODEL` | `qwen2.5:14b` / `nomic-embed-text:latest` | retrieval-post / ingest-static, retrieval-post |
+| `CHAT_NUM_CTX` / `CHAT_TEMPERATURE` | `8192` / `0.2` | retrieval-post (Ollama context window and sampling temperature) |
 | `APP_PDF_PATH` | `file:resources/*.pdf` | ingest-static |
 | `APP_FORCE_REBUILD` | `false` (unchanged files are skipped) | ingest-static |
 | `APP_CHUNK_SIZE` / `APP_CHUNK_OVERLAP` | `400` / `50` (tokens) | ingest-static |
 | `APP_MIN_CHUNK_LENGTH` | `20` (characters) | ingest-static |
 | `APP_PDF_MODE` | `text` (`text` \| `page` \| `paragraph`) | ingest-static |
-| `APP_RETRIEVAL_TOP_K` / `APP_SIMILARITY_THRESHOLD` | `20` / `0.0` | retrieval-post |
+| `APP_RETRIEVAL_TOP_K` / `APP_SIMILARITY_THRESHOLD` | `6` / `0.0` | retrieval-post |
 
 No secrets are needed for now; `.env` is git-ignored.
 
