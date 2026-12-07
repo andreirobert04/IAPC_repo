@@ -1,0 +1,17 @@
+[
+  {"query": "Which film follows a retired San Francisco detective with a fear of heights who becomes obsessed with a woman?", "relevantSource": "https://en.wikipedia.org/wiki/Vertigo_(film)"},
+  {"query": "In which film does a newspaper tycoon's dying word send a reporter looking for its meaning?", "relevantSources": ["https://en.wikipedia.org/wiki/Citizen_Kane", "Moving-Pictures-1766165611.pdf"]},
+  {"query": "Which film about a New York crime family stars Marlon Brando as the head of the family?", "relevantSource": "https://en.wikipedia.org/wiki/The_Godfather"},
+  {"query": "Which Japanese film shows an elderly couple travelling to the capital to visit their busy grown-up children?", "relevantSource": "https://en.wikipedia.org/wiki/Tokyo_Story"},
+  {"query": "Which Italian post-war film follows a poor father searching Rome for the stolen bike he needs for his job?", "relevantSources": ["https://en.wikipedia.org/wiki/Bicycle_Thieves", "https://en.wikipedia.org/wiki/Italian_neorealism"]},
+  {"query": "Which wartime romance set in Morocco ends with a nightclub owner helping his former lover escape?", "relevantSource": "https://en.wikipedia.org/wiki/Casablanca_(film)"},
+  {"query": "Which science-fiction film features a ship computer called HAL 9000?", "relevantSource": "https://en.wikipedia.org/wiki/2001:_A_Space_Odyssey"},
+  {"query": "Which film directed by a woman was voted the greatest film of all time by critics in 2022?", "relevantSource": "https://en.wikipedia.org/wiki/The_Sight_and_Sound_Greatest_Films_of_All_Time_2022"},
+  {"query": "Which American film institute list from 2007 placed a 1941 film in first position?", "relevantSource": "https://en.wikipedia.org/wiki/AFI%27s_100_Years...100_Movies_(10th_Anniversary_Edition)"},
+  {"query": "Which movement was started by young critics of Cahiers du cinema who began directing films in the late 1950s?", "relevantSources": ["https://en.wikipedia.org/wiki/French_New_Wave", "Moving-Pictures-1766165611.pdf"]},
+  {"query": "Which post-war film movement used non-professional actors and shot on location among the poor?", "relevantSources": ["https://en.wikipedia.org/wiki/Italian_neorealism", "Moving-Pictures-1766165611.pdf"]},
+  {"query": "Who decides on lighting, lenses and camera movement when a film is shot?", "relevantSources": ["https://en.wikipedia.org/wiki/Cinematography", "Moving-Pictures-1766165611.pdf"]},
+  {"query": "What is the 180-degree rule and why does cutting on action keep scenes smooth?", "relevantSources": ["https://en.wikipedia.org/wiki/Film_editing", "Moving-Pictures-1766165611.pdf"]},
+  {"query": "How should a reel of motion picture film be handled and checked for damage before it is projected?", "relevantSource": "fpg_3.pdf"},
+  {"query": "How are clips, gaps and transitions organised inside an editorial timeline?", "relevantSource": "https://github.com/AcademySoftwareFoundation/OpenTimelineIO/blob/main/docs/tutorials/otio-timeline-structure.md"}
+]

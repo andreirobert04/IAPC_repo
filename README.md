@@ -23,6 +23,8 @@ ingestion:      ingest-static ─► ./resources/*.pdf ─► Ollama embeddings 
                 ingest-dynamic ─► web pages / remote PDFs / GitHub docs ─► Ollama embeddings ─► same collection (versioned)
 ```
 
+Each module has its own README: [eureka-server](eureka-server/README.md), [api-gateway](api-gateway/README.md), [ingest-static](ingest-static/README.md), [ingest-dynamic](ingest-dynamic/README.md), [retrieval-pre](retrieval-pre/README.md), [retrieval-post](retrieval-post/README.md). All endpoints: [Postman collection](postman/IAPC_RAG.postman_collection.json).
+
 | Module | Port (local) | Story | What it does |
 |---|---|---|---|
 | `eureka-server` | 8761 | – | Service registry |
@@ -129,7 +131,7 @@ Every PDF in `./resources` is read page by page, split into chunks and stored in
 
 **No duplicates:** the Qdrant point id is a UUID derived from `doc_id + version + chunk_index`, so ingesting the same file again overwrites the same points.
 
-**Sample set:** the Story 1 examples below use the security-policy PDFs now kept in `samples/security/` (e.g. `access_control_matrix.pdf` – table, `security_newsletter_two_columns.pdf` – two columns). Copy them into `resources/` to reproduce them; the cinema PDFs are the default content.
+**Sample set:** `resources/` contains the cinema PDFs plus the two layout samples required by this task: `access_control_matrix.pdf` (tables) and `security_newsletter_two_columns.pdf` (two columns). The other security-policy PDFs are kept in `samples/security/` and are not ingested.
 
 **Manual check** – random chunks with their metadata:
 ```bash
@@ -283,7 +285,7 @@ curl -i -X POST "http://localhost:8080/retrieval-pre/api/ask?unknown_field=abc" 
   -d "What is the incident policy?"
 ```
 
-**Postman collection:** [`postman/IAPC_Story3_Metadata_Filtering.postman_collection.json`](postman/IAPC_Story3_Metadata_Filtering.postman_collection.json) demonstrates standard fallback, single/multi-variable `AND`/`OR` filters, `IN` expressions, and `400` validation responses.
+**Postman collection:** [`postman/IAPC_RAG.postman_collection.json`](postman/IAPC_RAG.postman_collection.json) (import it in Postman) – folder *Story 3* demonstrates the standard fallback (null filter), single and multi-variable `AND`/`OR` filters, nested expressions, `IN`, and the `400` validation responses; the other folders cover every endpoint of the project.
 
 ### Task 2 – Query normalization
 
@@ -307,9 +309,9 @@ All regex `Pattern` instances are `static final` (precompiled) with possessive q
 
 `retrieval-post` requests `APP_RETRIEVAL_TOP_N` candidates (20 by default), sends them in one batch to the configured Ollama model, then retains the configured `APP_RETRIEVAL_TOP_K` (6 by default). The default model is `qwen2.5:1.5b`, prompted to return candidate IDs in relevance order. Pull it with `ollama pull qwen2.5:1.5b`. (`qwen3:0.6b` was tried first: qwen3 models think by default, Spring AI 1.0.0-M6 cannot disable it, and the answer came back empty.) `APP_RERANKER_MODEL` selects the Ollama model tag. The call uses a 16k context window (`APP_RERANKER_NUM_CTX`) so that all candidates fit (Ollama's default window cut the prompt and the model returned an incomplete ranking). A `<think>` block or text around the JSON in the answer is ignored. The model is asked for the ids of the top-K candidates only (a small model does not reliably list all 20): ranked candidates come first, the others keep their vector-search order; an empty ranking or duplicate/unknown ids still fall back to the vector-search order.
 
-The model is asked for a JSON ordering of candidate IDs; incomplete or malformed rankings are rejected. Any model/response error is logged and preserves the original vector-search order. Each request logs `latency_ms` for this additional Ollama inference. Actual added latency depends on hardware and model loading.
+The model is asked for a JSON ordering of the top-K candidate IDs; a partial ranking is completed with the remaining candidates in vector-search order, while empty or malformed rankings (duplicate / unknown ids) are rejected. Any model/response error is logged and preserves the original vector-search order. Each request logs `latency_ms` for this additional Ollama inference. Actual added latency depends on hardware and model loading.
 
-The current three-query golden-set test uses a **hard-coded expected ordering**, not output from the configured model. Its MRR change (`0.61` to `1.00`) only verifies the metric calculation and ranking path; it does not demonstrate that the model improves retrieval quality. Live model quality and latency have not yet been evaluated. To complete evaluation, compare vector-search rankings and actual model rankings on a fixed labeled query set.
+The current three-query golden-set test uses a **hard-coded expected ordering**, not output from the configured model. Its MRR change (`0.61` to `1.00`) only verifies the metric calculation and ranking path; it does not demonstrate that the model improves retrieval quality. Live latency, first measurement (MacBook, Apple silicon, 24 GB, model already loaded): `qwen2.5:1.5b`, 20 candidates → ~4.3 s added per question (`Reranker model=qwen2.5:1.5b input=20 latency_ms=4250`). Live ranking quality is measured with `POST /retrieval-post/api/eval/rerank`: a 15-question cinema golden set (`retrieval-post/src/main/resources/eval/rerank-golden-set.json`, each question labelled with the source that answers it) is run against the live vector store, and MRR@k / recall@k are reported with and without reranking, plus the average added latency. Reference results: [docs/eval/rerank-baseline.md](docs/eval/rerank-baseline.md). To complete evaluation, compare vector-search rankings and actual model rankings on a fixed labeled query set.
 
 ### Task 2 – Neighbor stitching
 
@@ -320,6 +322,7 @@ After reranking, chunks with consecutive `chunk_index` values are joined in docu
 ## Known limitations / next tasks
 
 - Scope: only Tasks 1–2 of each story are required for this project (Story 2 watcher/webhook and security, Story 3 Tasks 3–4 etc. are out of scope).
-- Story 4 live golden-set ranking-quality and latency measurements remain to be done.
+- Story 4: the reranker golden set has 15 questions; a full evaluation harness (Task 4: 30+ questions, faithfulness, regression run before merge) is out of scope.
 - `retrieval-pre` acronym expansion and multi-query expansion (Story 3, Tasks 3–4) are not added yet.
-- Nginx in front of the gateway and JWT authentication (from the project description) are not added yet.
+- Nginx in front of the gateway and JWT authentication (from the project description) are not part of Epic 1.
+- Stack differences from the course template: Qdrant instead of PostgreSQL + pgvector, Spring Boot 3.3 + Spring AI 1.0.0-M6 instead of Boot 4 + Spring AI 2.0.
