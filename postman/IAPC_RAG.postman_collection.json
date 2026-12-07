@@ -37,7 +37,15 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{gateway}}/actuator/gateway/routes"
+              "raw": "{{gateway}}/actuator/gateway/routes",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "actuator",
+                "gateway",
+                "routes"
+              ]
             }
           },
           "event": [
@@ -58,7 +66,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{gateway}}/actuator/health"
+              "raw": "{{gateway}}/actuator/health",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "actuator",
+                "health"
+              ]
             }
           },
           "event": [
@@ -79,7 +94,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{eureka}}/eureka/apps"
+              "raw": "{{eureka}}/eureka/apps",
+              "host": [
+                "{{eureka}}"
+              ],
+              "path": [
+                "eureka",
+                "apps"
+              ]
             }
           },
           "event": [
@@ -100,7 +122,15 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{gateway}}/ingest-static/actuator/health"
+              "raw": "{{gateway}}/ingest-static/actuator/health",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "ingest-static",
+                "actuator",
+                "health"
+              ]
             }
           },
           "event": [
@@ -121,7 +151,15 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{gateway}}/ingest-dynamic/actuator/health"
+              "raw": "{{gateway}}/ingest-dynamic/actuator/health",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "ingest-dynamic",
+                "actuator",
+                "health"
+              ]
             }
           },
           "event": [
@@ -142,7 +180,15 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{gateway}}/retrieval-pre/actuator/health"
+              "raw": "{{gateway}}/retrieval-pre/actuator/health",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "retrieval-pre",
+                "actuator",
+                "health"
+              ]
             }
           },
           "event": [
@@ -163,7 +209,15 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{gateway}}/retrieval-post/actuator/health"
+              "raw": "{{gateway}}/retrieval-post/actuator/health",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "retrieval-post",
+                "actuator",
+                "health"
+              ]
             }
           },
           "event": [
@@ -184,7 +238,13 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{qdrant}}/collections"
+              "raw": "{{qdrant}}/collections",
+              "host": [
+                "{{qdrant}}"
+              ],
+              "path": [
+                "collections"
+              ]
             }
           },
           "event": [
@@ -210,7 +270,16 @@
               }
             ],
             "url": {
-              "raw": "{{qdrant}}/collections/rag_documents/points/count"
+              "raw": "{{qdrant}}/collections/rag_documents/points/count",
+              "host": [
+                "{{qdrant}}"
+              ],
+              "path": [
+                "collections",
+                "rag_documents",
+                "points",
+                "count"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -245,7 +314,16 @@
               }
             ],
             "url": {
-              "raw": "{{qdrant}}/collections/rag_documents/points/count"
+              "raw": "{{qdrant}}/collections/rag_documents/points/count",
+              "host": [
+                "{{qdrant}}"
+              ],
+              "path": [
+                "collections",
+                "rag_documents",
+                "points",
+                "count"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -280,7 +358,16 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{gateway}}/ingest-static/api/ingestion/sources"
+              "raw": "{{gateway}}/ingest-static/api/ingestion/sources",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "ingest-static",
+                "api",
+                "ingestion",
+                "sources"
+              ]
             }
           },
           "event": [
@@ -301,7 +388,23 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{gateway}}/ingest-static/api/ingestion/chunks/sample?n=20"
+              "raw": "{{gateway}}/ingest-static/api/ingestion/chunks/sample?n=20",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "ingest-static",
+                "api",
+                "ingestion",
+                "chunks",
+                "sample"
+              ],
+              "query": [
+                {
+                  "key": "n",
+                  "value": "20"
+                }
+              ]
             }
           },
           "event": [
@@ -322,7 +425,27 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{gateway}}/ingest-static/api/ingestion/chunks/sample?n=5&source=access_control_matrix.pdf"
+              "raw": "{{gateway}}/ingest-static/api/ingestion/chunks/sample?n=5&source=access_control_matrix.pdf",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "ingest-static",
+                "api",
+                "ingestion",
+                "chunks",
+                "sample"
+              ],
+              "query": [
+                {
+                  "key": "n",
+                  "value": "5"
+                },
+                {
+                  "key": "source",
+                  "value": "access_control_matrix.pdf"
+                }
+              ]
             }
           },
           "event": [
@@ -343,7 +466,27 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{gateway}}/ingest-static/api/ingestion/chunks/sample?n=5&source=security_newsletter_two_columns.pdf"
+              "raw": "{{gateway}}/ingest-static/api/ingestion/chunks/sample?n=5&source=security_newsletter_two_columns.pdf",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "ingest-static",
+                "api",
+                "ingestion",
+                "chunks",
+                "sample"
+              ],
+              "query": [
+                {
+                  "key": "n",
+                  "value": "5"
+                },
+                {
+                  "key": "source",
+                  "value": "security_newsletter_two_columns.pdf"
+                }
+              ]
             }
           },
           "event": [
@@ -364,7 +507,16 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{gateway}}/ingest-static/api/ingestion/orphans"
+              "raw": "{{gateway}}/ingest-static/api/ingestion/orphans",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "ingest-static",
+                "api",
+                "ingestion",
+                "orphans"
+              ]
             }
           },
           "event": [
@@ -385,7 +537,16 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{gateway}}/ingest-static/api/ingestion/manifest"
+              "raw": "{{gateway}}/ingest-static/api/ingestion/manifest",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "ingest-static",
+                "api",
+                "ingestion",
+                "manifest"
+              ]
             }
           },
           "event": [
@@ -406,7 +567,17 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{gateway}}/ingest-static/api/ingestion/manifest/{{docId}}"
+              "raw": "{{gateway}}/ingest-static/api/ingestion/manifest/{{docId}}",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "ingest-static",
+                "api",
+                "ingestion",
+                "manifest",
+                "{{docId}}"
+              ]
             }
           }
         },
@@ -416,7 +587,22 @@
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{gateway}}/ingest-static/api/ingestion/reindex?source={{source}}"
+              "raw": "{{gateway}}/ingest-static/api/ingestion/reindex?source={{source}}",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "ingest-static",
+                "api",
+                "ingestion",
+                "reindex"
+              ],
+              "query": [
+                {
+                  "key": "source",
+                  "value": "{{source}}"
+                }
+              ]
             }
           },
           "event": [
@@ -437,7 +623,16 @@
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{gateway}}/ingest-static/api/ingestion/reindex"
+              "raw": "{{gateway}}/ingest-static/api/ingestion/reindex",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "ingest-static",
+                "api",
+                "ingestion",
+                "reindex"
+              ]
             },
             "description": "Re-embeds every PDF with the current embedding model (slow with the 300-page book)."
           },
@@ -459,7 +654,17 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{gateway}}/ingest-static/api/ingestion/documents/00000000-0000-0000-0000-000000000000"
+              "raw": "{{gateway}}/ingest-static/api/ingestion/documents/00000000-0000-0000-0000-000000000000",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "ingest-static",
+                "api",
+                "ingestion",
+                "documents",
+                "00000000-0000-0000-0000-000000000000"
+              ]
             }
           }
         },
@@ -469,7 +674,17 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{gateway}}/ingest-static/api/ingestion/documents/{{docId}}"
+              "raw": "{{gateway}}/ingest-static/api/ingestion/documents/{{docId}}",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "ingest-static",
+                "api",
+                "ingestion",
+                "documents",
+                "{{docId}}"
+              ]
             },
             "description": "Removes all chunks of the document. Restart ingest-static to ingest it again."
           }
@@ -480,7 +695,17 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{gateway}}/ingest-static/api/ingestion/sources/{{source}}"
+              "raw": "{{gateway}}/ingest-static/api/ingestion/sources/{{source}}",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "ingest-static",
+                "api",
+                "ingestion",
+                "sources",
+                "{{source}}"
+              ]
             },
             "description": "Removes all chunks of the file. Restart ingest-static to ingest it again."
           }
@@ -496,7 +721,16 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{gateway}}/ingest-dynamic/api/ingest-dynamic/sources"
+              "raw": "{{gateway}}/ingest-dynamic/api/ingest-dynamic/sources",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "ingest-dynamic",
+                "api",
+                "ingest-dynamic",
+                "sources"
+              ]
             }
           },
           "event": [
@@ -517,7 +751,16 @@
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{gateway}}/ingest-dynamic/api/ingest-dynamic/run"
+              "raw": "{{gateway}}/ingest-dynamic/api/ingest-dynamic/run",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "ingest-dynamic",
+                "api",
+                "ingest-dynamic",
+                "run"
+              ]
             },
             "description": "Unchanged sources are skipped (same checksum)."
           },
@@ -544,7 +787,16 @@
               }
             ],
             "url": {
-              "raw": "{{gateway}}/ingest-dynamic/api/ingest-dynamic/ingest"
+              "raw": "{{gateway}}/ingest-dynamic/api/ingest-dynamic/ingest",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "ingest-dynamic",
+                "api",
+                "ingest-dynamic",
+                "ingest"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -575,7 +827,22 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{gateway}}/ingest-dynamic/api/ingest-dynamic/versions?key=github:AcademySoftwareFoundation/OpenTimelineIO/docs/tutorials/otio-timeline-structure.md"
+              "raw": "{{gateway}}/ingest-dynamic/api/ingest-dynamic/versions?key=github:AcademySoftwareFoundation/OpenTimelineIO/docs/tutorials/otio-timeline-structure.md",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "ingest-dynamic",
+                "api",
+                "ingest-dynamic",
+                "versions"
+              ],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "github:AcademySoftwareFoundation/OpenTimelineIO/docs/tutorials/otio-timeline-structure.md"
+                }
+              ]
             }
           },
           "event": [
@@ -601,7 +868,16 @@
               }
             ],
             "url": {
-              "raw": "{{gateway}}/ingest-dynamic/api/ingest-dynamic/ingest"
+              "raw": "{{gateway}}/ingest-dynamic/api/ingest-dynamic/ingest",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "ingest-dynamic",
+                "api",
+                "ingest-dynamic",
+                "ingest"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -631,7 +907,15 @@
               }
             ],
             "url": {
-              "raw": "{{gateway}}/retrieval-pre/api/ask"
+              "raw": "{{gateway}}/retrieval-pre/api/ask",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "retrieval-pre",
+                "api",
+                "ask"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -666,7 +950,15 @@
               }
             ],
             "url": {
-              "raw": "{{gateway}}/retrieval-pre/api/ask"
+              "raw": "{{gateway}}/retrieval-pre/api/ask",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "retrieval-pre",
+                "api",
+                "ask"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -701,7 +993,21 @@
               }
             ],
             "url": {
-              "raw": "{{gateway}}/retrieval-pre/api/ask?doc_type=ranking"
+              "raw": "{{gateway}}/retrieval-pre/api/ask?doc_type=ranking",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "retrieval-pre",
+                "api",
+                "ask"
+              ],
+              "query": [
+                {
+                  "key": "doc_type",
+                  "value": "ranking"
+                }
+              ]
             },
             "body": {
               "mode": "raw",
@@ -736,7 +1042,29 @@
               }
             ],
             "url": {
-              "raw": "{{gateway}}/retrieval-pre/api/ask?doc_type=film&page=gte:1&logic=AND"
+              "raw": "{{gateway}}/retrieval-pre/api/ask?doc_type=film&page=gte:1&logic=AND",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "retrieval-pre",
+                "api",
+                "ask"
+              ],
+              "query": [
+                {
+                  "key": "doc_type",
+                  "value": "film"
+                },
+                {
+                  "key": "page",
+                  "value": "gte:1"
+                },
+                {
+                  "key": "logic",
+                  "value": "AND"
+                }
+              ]
             },
             "body": {
               "mode": "raw",
@@ -771,7 +1099,29 @@
               }
             ],
             "url": {
-              "raw": "{{gateway}}/retrieval-pre/api/ask?doc_type=history&doc_type=technique&logic=OR"
+              "raw": "{{gateway}}/retrieval-pre/api/ask?doc_type=history&doc_type=technique&logic=OR",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "retrieval-pre",
+                "api",
+                "ask"
+              ],
+              "query": [
+                {
+                  "key": "doc_type",
+                  "value": "history"
+                },
+                {
+                  "key": "doc_type",
+                  "value": "technique"
+                },
+                {
+                  "key": "logic",
+                  "value": "OR"
+                }
+              ]
             },
             "body": {
               "mode": "raw",
@@ -806,7 +1156,22 @@
               }
             ],
             "url": {
-              "raw": "{{gateway}}/retrieval-pre/api/ask?filter=(doc_type == 'film' OR doc_type == 'ranking') AND version == 1"
+              "raw": "{{gateway}}/retrieval-pre/api/ask?filter=%28doc_type%20%3D%3D%20%27film%27%20OR%20doc_type%20%3D%3D%20%27ranking%27%29%20AND%20version%20%3D%3D%201",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "retrieval-pre",
+                "api",
+                "ask"
+              ],
+              "query": [
+                {
+                  "key": "filter",
+                  "value": "%28doc_type%20%3D%3D%20%27film%27%20OR%20doc_type%20%3D%3D%20%27ranking%27%29%20AND%20version%20%3D%3D%201",
+                  "description": "Fully percent-encoded on purpose: (doc_type == 'film' OR doc_type == 'ranking') AND version == 1"
+                }
+              ]
             },
             "body": {
               "mode": "raw",
@@ -841,7 +1206,22 @@
               }
             ],
             "url": {
-              "raw": "{{gateway}}/retrieval-pre/api/ask?filter=doc_type IN ['history', 'technique']"
+              "raw": "{{gateway}}/retrieval-pre/api/ask?filter=doc_type%20IN%20%5B%27history%27%2C%20%27technique%27%5D",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "retrieval-pre",
+                "api",
+                "ask"
+              ],
+              "query": [
+                {
+                  "key": "filter",
+                  "value": "doc_type%20IN%20%5B%27history%27%2C%20%27technique%27%5D",
+                  "description": "Fully percent-encoded on purpose: doc_type IN ['history', 'technique']"
+                }
+              ]
             },
             "body": {
               "mode": "raw",
@@ -876,7 +1256,21 @@
               }
             ],
             "url": {
-              "raw": "{{gateway}}/retrieval-pre/api/ask?unknown_field=abc"
+              "raw": "{{gateway}}/retrieval-pre/api/ask?unknown_field=abc",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "retrieval-pre",
+                "api",
+                "ask"
+              ],
+              "query": [
+                {
+                  "key": "unknown_field",
+                  "value": "abc"
+                }
+              ]
             },
             "body": {
               "mode": "raw",
@@ -912,7 +1306,21 @@
               }
             ],
             "url": {
-              "raw": "{{gateway}}/retrieval-pre/api/ask?source=gte:abc"
+              "raw": "{{gateway}}/retrieval-pre/api/ask?source=gte:abc",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "retrieval-pre",
+                "api",
+                "ask"
+              ],
+              "query": [
+                {
+                  "key": "source",
+                  "value": "gte:abc"
+                }
+              ]
             },
             "body": {
               "mode": "raw",
@@ -947,7 +1355,25 @@
               }
             ],
             "url": {
-              "raw": "{{gateway}}/retrieval-pre/api/ask?source_type=github-repo&version=1"
+              "raw": "{{gateway}}/retrieval-pre/api/ask?source_type=github-repo&version=1",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "retrieval-pre",
+                "api",
+                "ask"
+              ],
+              "query": [
+                {
+                  "key": "source_type",
+                  "value": "github-repo"
+                },
+                {
+                  "key": "version",
+                  "value": "1"
+                }
+              ]
             },
             "body": {
               "mode": "raw",
@@ -982,7 +1408,15 @@
               }
             ],
             "url": {
-              "raw": "{{gateway}}/retrieval-pre/api/ask"
+              "raw": "{{gateway}}/retrieval-pre/api/ask",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "retrieval-pre",
+                "api",
+                "ask"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -1022,7 +1456,23 @@
               }
             ],
             "url": {
-              "raw": "{{gateway}}/retrieval-post/api/internal-qa/ask?filter=doc_type == 'film'"
+              "raw": "{{gateway}}/retrieval-post/api/internal-qa/ask?filter=doc_type%20%3D%3D%20%27film%27",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "retrieval-post",
+                "api",
+                "internal-qa",
+                "ask"
+              ],
+              "query": [
+                {
+                  "key": "filter",
+                  "value": "doc_type%20%3D%3D%20%27film%27",
+                  "description": "Fully percent-encoded on purpose: doc_type == 'film'"
+                }
+              ]
             },
             "body": {
               "mode": "raw",
@@ -1053,7 +1503,16 @@
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{gateway}}/retrieval-post/api/eval/rerank"
+              "raw": "{{gateway}}/retrieval-post/api/eval/rerank",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "retrieval-post",
+                "api",
+                "eval",
+                "rerank"
+              ]
             },
             "description": "Runs the 15-question golden set against the live vector store and Ollama (~1-2 minutes)."
           },
@@ -1077,7 +1536,22 @@
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{gateway}}/retrieval-post/api/eval/rerank?set=hard"
+              "raw": "{{gateway}}/retrieval-post/api/eval/rerank?set=hard",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "retrieval-post",
+                "api",
+                "eval",
+                "rerank"
+              ],
+              "query": [
+                {
+                  "key": "set",
+                  "value": "hard"
+                }
+              ]
             },
             "description": "Runs the 15-question golden set against the live vector store and Ollama (~1-2 minutes)."
           },

@@ -20,6 +20,11 @@ and forwards both to `retrieval-post` through Eureka.
 | `?source_type=github-repo&version=1` | explicit older version (Story 2, Task 2) |
 | `?unknown_field=x` | **400** with `validFields` and `validOperators` |
 
+**Through the gateway, encode the whole `filter=` value** (e.g. `curl -G --data-urlencode "filter=doc_type IN ['history', 'technique']"`).
+If only some characters are encoded (Postman encodes spaces and quotes but not `(`, `)`, `[`, `]`), Spring Cloud Gateway
+re-encodes the query when forwarding, `%` becomes `%25`, and the parser answers 400 "Unsupported character '%'".
+The Postman collection sends these values fully encoded.
+
 **Whitelisted fields:** `checksum`, `chunk_index`, `doc_id`, `doc_type`, `embedding_model`, `page`, `page_number`,
 `source`, `version`, `source_type`, `source_url`, `title`. Raw user strings never reach the vector store: only the
 canonical expression built from the validated filter is sent to `retrieval-post`.
