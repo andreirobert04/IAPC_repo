@@ -35,7 +35,7 @@ ingestion:      ingest-static ─► ./resources/*.pdf ─► Ollama embeddings 
 ## Run locally (IntelliJ)
 
 1. Start Qdrant: `docker compose up -d qdrant` (or the old `docker compose -f qdrant.yml up -d` – not both, they use the same ports)
-2. Start Ollama and pull the models: `ollama pull qwen2.5:14b` (~9 GB, needs ~16 GB RAM), `ollama pull qwen3:0.6b` (reranking), and `ollama pull nomic-embed-text`
+2. Start Ollama and pull the models: `ollama pull qwen2.5:14b` (~9 GB, needs ~16 GB RAM), `ollama pull qwen2.5:1.5b` (reranking), and `ollama pull nomic-embed-text`
 3. Run, in this order: `EurekaServerApplication` → `IngestStaticApplication` → `RetrievalPostApplication` → `RetrievalPreApplication` → `ApiGatewayApplication` (`IngestDynamicApplication` is optional)
 4. Check http://localhost:8761 – all services should be **UP**
 
@@ -90,7 +90,8 @@ Each service reads its settings from `application.yaml`; every value can be over
 | `APP_MIN_CHUNK_LENGTH` | `20` (characters) | ingest-static |
 | `APP_PDF_MODE` | `text` (`text` \| `page` \| `paragraph`) | ingest-static |
 | `APP_RETRIEVAL_TOP_N` / `APP_RETRIEVAL_TOP_K` | `20` / `6` | retrieval-post (vector candidates / final reranked results) |
-| `APP_RERANKER_MODEL` | `qwen3:0.6b` | retrieval-post (Ollama model used to rerank candidates) |
+| `APP_RERANKER_MODEL` | `qwen2.5:1.5b` | retrieval-post (Ollama model used to rerank candidates) |
+| `APP_RERANKER_NUM_CTX` | `16384` | retrieval-post (context window of the reranker call: all top-N candidates are sent in one prompt) |
 | `APP_STITCH_TOKEN_BUDGET` | `2500` | retrieval-post (cl100k context tokens, including source citations) |
 | `APP_SIMILARITY_THRESHOLD` | `0.0` | retrieval-post |
 
@@ -304,7 +305,7 @@ All regex `Pattern` instances are `static final` (precompiled) with possessive q
 
 ### Task 1 – Reranking
 
-`retrieval-post` requests `APP_RETRIEVAL_TOP_N` candidates (20 by default), sends them in one batch to the configured Ollama model, then retains the configured `APP_RETRIEVAL_TOP_K` (6 by default). The default model is `qwen3:0.6b`, prompted to return candidate IDs in relevance order. Pull it with `ollama pull qwen3:0.6b`. `APP_RERANKER_MODEL` selects the Ollama model tag.
+`retrieval-post` requests `APP_RETRIEVAL_TOP_N` candidates (20 by default), sends them in one batch to the configured Ollama model, then retains the configured `APP_RETRIEVAL_TOP_K` (6 by default). The default model is `qwen2.5:1.5b`, prompted to return candidate IDs in relevance order. Pull it with `ollama pull qwen2.5:1.5b`. (`qwen3:0.6b` was tried first: qwen3 models think by default, Spring AI 1.0.0-M6 cannot disable it, and the answer came back empty.) `APP_RERANKER_MODEL` selects the Ollama model tag. The call uses a 16k context window (`APP_RERANKER_NUM_CTX`) so that all candidates fit (Ollama's default window cut the prompt and the model returned an incomplete ranking). A `<think>` block or text around the JSON in the answer is ignored. The model is asked for the ids of the top-K candidates only (a small model does not reliably list all 20): ranked candidates come first, the others keep their vector-search order; an empty ranking or duplicate/unknown ids still fall back to the vector-search order.
 
 The model is asked for a JSON ordering of candidate IDs; incomplete or malformed rankings are rejected. Any model/response error is logged and preserves the original vector-search order. Each request logs `latency_ms` for this additional Ollama inference. Actual added latency depends on hardware and model loading.
 
