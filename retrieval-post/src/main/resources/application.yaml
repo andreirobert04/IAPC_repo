@@ -51,7 +51,10 @@ app:
     top-k: ${APP_RETRIEVAL_TOP_K:6}
     retrieval-top-n: ${APP_RETRIEVAL_TOP_N:20}
     similarity-threshold: ${APP_SIMILARITY_THRESHOLD:0.0}
-    reranker-model: ${APP_RERANKER_MODEL:qwen3:0.6b}
+    # qwen3 models think by default and Spring AI 1.0.0-M6 cannot turn it off: the answer came back empty
+    reranker-model: ${APP_RERANKER_MODEL:qwen2.5:1.5b}
+    # context window of the reranker call; must fit all retrieval-top-n candidates + the prompt
+    reranker-num-ctx: ${APP_RERANKER_NUM_CTX:16384}
     stitch-token-budget: ${APP_STITCH_TOKEN_BUDGET:2500}
 
 logging:
