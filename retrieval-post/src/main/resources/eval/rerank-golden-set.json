@@ -1,0 +1,17 @@
+[
+  {"query": "Who directed Vertigo?", "relevantSource": "https://en.wikipedia.org/wiki/Vertigo_(film)"},
+  {"query": "Who played Michael Corleone in The Godfather?", "relevantSource": "https://en.wikipedia.org/wiki/The_Godfather"},
+  {"query": "What happens in Tokyo Story when the elderly parents visit their children?", "relevantSource": "https://en.wikipedia.org/wiki/Tokyo_Story"},
+  {"query": "Who directed Bicycle Thieves and when was it released?", "relevantSource": "https://en.wikipedia.org/wiki/Bicycle_Thieves"},
+  {"query": "Which film topped the Sight and Sound 2022 critics' poll?", "relevantSource": "https://en.wikipedia.org/wiki/The_Sight_and_Sound_Greatest_Films_of_All_Time_2022"},
+  {"query": "Which film is number one on AFI's 100 Years...100 Movies 10th anniversary list?", "relevantSource": "https://en.wikipedia.org/wiki/AFI%27s_100_Years...100_Movies_(10th_Anniversary_Edition)"},
+  {"query": "What was the French New Wave?", "relevantSource": "https://en.wikipedia.org/wiki/French_New_Wave"},
+  {"query": "What are the main characteristics of Italian neorealism?", "relevantSource": "https://en.wikipedia.org/wiki/Italian_neorealism"},
+  {"query": "What does a cinematographer do?", "relevantSource": "https://en.wikipedia.org/wiki/Cinematography"},
+  {"query": "What is continuity editing?", "relevantSource": "https://en.wikipedia.org/wiki/Film_editing"},
+  {"query": "Which classical music pieces are used in 2001: A Space Odyssey?", "relevantSource": "https://en.wikipedia.org/wiki/2001:_A_Space_Odyssey"},
+  {"query": "What does Rosebud mean in Citizen Kane?", "relevantSource": "https://en.wikipedia.org/wiki/Citizen_Kane"},
+  {"query": "Who starred in Casablanca and when was it released?", "relevantSource": "https://en.wikipedia.org/wiki/Casablanca_(film)"},
+  {"query": "Why is nitrate film stock dangerous and how does it decay?", "relevantSource": "https://www.filmpreservation.org/userfiles/image/PDFs/fpg_2.pdf"},
+  {"query": "What is a track in an OpenTimelineIO timeline?", "relevantSource": "https://github.com/AcademySoftwareFoundation/OpenTimelineIO/blob/main/docs/tutorials/otio-timeline-structure.md"}
+]
